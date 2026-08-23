@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from books.models import Book
 from borrowings.models import Borrowing
 from borrowings.serializers import BorrowingSerializer
+from payments.services import create_fine_payment, create_regular_payment
 
 
 class BorrowingViewSet(viewsets.ModelViewSet):
@@ -18,7 +19,9 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     http_method_names = ("get", "post", "head", "options")
 
     def get_queryset(self):
-        queryset = Borrowing.objects.select_related("book", "user")
+        queryset = Borrowing.objects.select_related("book", "user").prefetch_related(
+            "payments"
+        )
         user = self.request.user
 
         if not user.is_staff:
@@ -40,7 +43,8 @@ class BorrowingViewSet(viewsets.ModelViewSet):
         return queryset
 
     def perform_create(self, serializer):
-        serializer.save(user=self.request.user)
+        borrowing = serializer.save(user=self.request.user)
+        create_regular_payment(borrowing)
 
     @extend_schema(
         parameters=[
@@ -81,4 +85,6 @@ class BorrowingViewSet(viewsets.ModelViewSet):
                 inventory=F("inventory") + 1
             )
 
+        if create_fine_payment(borrowing):
+            borrowing._prefetched_objects_cache.pop("payments", None)
         return Response(self.get_serializer(borrowing).data, status=status.HTTP_200_OK)
