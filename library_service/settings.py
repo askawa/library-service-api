@@ -29,10 +29,12 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "django_q",
     "users",
     "books",
     "borrowings",
     "payments",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -116,3 +118,14 @@ STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
 FINE_MULTIPLIER = 2
+
+Q_CLUSTER = {
+    "name": "library-service",
+    "workers": 2,
+    "timeout": 60,
+    "retry": 90,
+    "queue_limit": 50,
+    "bulk": 10,
+    "orm": "default",
+    "sync": env_bool("Q_CLUSTER_SYNC", False),
+}

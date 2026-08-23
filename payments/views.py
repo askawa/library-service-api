@@ -6,6 +6,7 @@ from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from notifications.tasks import enqueue_payment_success
 from payments.models import Payment
 from payments.serializers import PaymentSerializer
 
@@ -57,6 +58,7 @@ class PaymentSuccessView(APIView):
         if payment.status != Payment.Status.PAID:
             payment.status = Payment.Status.PAID
             payment.save(update_fields=("status",))
+            enqueue_payment_success(payment.pk)
         return Response(PaymentSerializer(payment).data)
 
 
@@ -66,4 +68,3 @@ class PaymentCancelView(APIView):
     @extend_schema(responses={200: OpenApiTypes.OBJECT})
     def get(self, request):
         return Response({"detail": "Payment was cancelled."})
-

@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from books.models import Book
 from borrowings.models import Borrowing
 from borrowings.serializers import BorrowingSerializer
+from notifications.tasks import enqueue_new_borrowing
 from payments.services import create_fine_payment, create_regular_payment
 
 
@@ -45,6 +46,7 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         borrowing = serializer.save(user=self.request.user)
         create_regular_payment(borrowing)
+        enqueue_new_borrowing(borrowing.pk)
 
     @extend_schema(
         parameters=[
