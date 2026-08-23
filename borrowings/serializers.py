@@ -5,10 +5,12 @@ from rest_framework import serializers
 
 from books.models import Book
 from borrowings.models import Borrowing
+from payments.serializers import PaymentSerializer
 
 
 class BorrowingSerializer(serializers.ModelSerializer):
     is_active = serializers.BooleanField(read_only=True)
+    payments = PaymentSerializer(many=True, read_only=True)
 
     class Meta:
         model = Borrowing
@@ -20,6 +22,7 @@ class BorrowingSerializer(serializers.ModelSerializer):
             "book",
             "user",
             "is_active",
+            "payments",
         )
         read_only_fields = ("id", "borrow_date", "actual_return_date", "user")
 
@@ -39,4 +42,3 @@ class BorrowingSerializer(serializers.ModelSerializer):
                     {"book": "This book is currently out of stock."}
                 )
             return Borrowing.objects.create(**validated_data)
-
