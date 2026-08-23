@@ -15,7 +15,7 @@ class Command(BaseCommand):
         if next_run <= timezone.localtime():
             next_run += timedelta(days=1)
 
-        _, created = Schedule.objects.update_or_create(
+        schedule, created = Schedule.objects.update_or_create(
             name="daily-overdue-borrowings",
             defaults={
                 "func": "notifications.tasks.notify_overdue_borrowings",
@@ -24,6 +24,10 @@ class Command(BaseCommand):
                 "next_run": next_run,
             },
         )
-        action = "Created" if created else "Updated"
-        self.stdout.write(self.style.SUCCESS(f"{action} daily overdue schedule."))
 
+        if created:
+            action = "Created"
+        else:
+            action = "Updated"
+
+        self.stdout.write(self.style.SUCCESS(f"{action} daily overdue schedule."))

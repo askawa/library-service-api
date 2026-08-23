@@ -32,11 +32,23 @@ class BorrowingApiTests(APITestCase):
         self.client.force_authenticate(self.user)
 
     def create_borrowing(self, user=None, book=None, returned=False):
+        borrowing_user = user
+        if borrowing_user is None:
+            borrowing_user = self.user
+
+        borrowed_book = book
+        if borrowed_book is None:
+            borrowed_book = self.book
+
+        actual_return_date = None
+        if returned:
+            actual_return_date = timezone.localdate()
+
         borrowing = Borrowing.objects.create(
-            user=user or self.user,
-            book=book or self.book,
+            user=borrowing_user,
+            book=borrowed_book,
             expected_return_date=timezone.localdate() + timedelta(days=3),
-            actual_return_date=timezone.localdate() if returned else None,
+            actual_return_date=actual_return_date,
         )
         return borrowing
 
@@ -86,7 +98,11 @@ class BorrowingApiTests(APITestCase):
         response = self.client.get(reverse("borrowings:borrowing-list"))
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual([item["id"] for item in response.data["results"]], [own.pk])
+        borrowing_ids = []
+        for item in response.data["results"]:
+            borrowing_ids.append(item["id"])
+
+        self.assertEqual(borrowing_ids, [own.pk])
 
     def test_staff_can_filter_by_user_and_active_state(self):
         active = self.create_borrowing(user=self.other_user)
@@ -100,7 +116,11 @@ class BorrowingApiTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual([item["id"] for item in response.data["results"]], [active.pk])
+        borrowing_ids = []
+        for item in response.data["results"]:
+            borrowing_ids.append(item["id"])
+
+        self.assertEqual(borrowing_ids, [active.pk])
 
     def test_invalid_is_active_filter_returns_400(self):
         response = self.client.get(
@@ -129,4 +149,3 @@ class BorrowingApiTests(APITestCase):
         self.book.refresh_from_db()
         self.assertEqual(borrowing.actual_return_date, timezone.localdate())
         self.assertEqual(self.book.inventory, initial_inventory + 1)
-

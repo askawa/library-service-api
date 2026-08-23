@@ -15,7 +15,8 @@ def enqueue_payment_success(payment_id):
 
 
 def notify_new_borrowing(borrowing_id):
-    borrowing = Borrowing.objects.select_related("book", "user").get(pk=borrowing_id)
+    borrowings = Borrowing.objects.select_related("book", "user")
+    borrowing = borrowings.get(pk=borrowing_id)
     return send_telegram_message(
         "New borrowing: "
         f"{borrowing.user.email} borrowed '{borrowing.book.title}' until "
@@ -24,9 +25,11 @@ def notify_new_borrowing(borrowing_id):
 
 
 def notify_payment_success(payment_id):
-    payment = Payment.objects.select_related(
-        "borrowing__book", "borrowing__user"
-    ).get(pk=payment_id)
+    payments = Payment.objects.select_related(
+        "borrowing__book",
+        "borrowing__user",
+    )
+    payment = payments.get(pk=payment_id)
     return send_telegram_message(
         "Successful payment: "
         f"{payment.borrowing.user.email} paid ${payment.money_to_pay} "
@@ -38,7 +41,8 @@ def notify_overdue_borrowings():
     overdue = Borrowing.objects.filter(
         actual_return_date__isnull=True,
         expected_return_date__lt=timezone.localdate(),
-    ).select_related("book", "user")
+    )
+    overdue = overdue.select_related("book", "user")
     count = 0
     for borrowing in overdue:
         send_telegram_message(
@@ -48,4 +52,3 @@ def notify_overdue_borrowings():
         )
         count += 1
     return count
-

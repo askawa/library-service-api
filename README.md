@@ -73,13 +73,11 @@ All paths use the `/api/` prefix and trailing slashes.
 
 ### Users
 
-| Method | Endpoint | Description | Access |
-| --- | --- | --- | --- |
-| POST | `/api/users/` | Register a customer | Public |
-| POST | `/api/users/token/` | Obtain access and refresh JWTs | Public |
-| POST | `/api/users/token/refresh/` | Refresh an access token | Public |
-| GET | `/api/users/me/` | Read the current profile | Authenticated |
-| PUT/PATCH | `/api/users/me/` | Update the current profile | Authenticated |
+- `POST /api/users/` — register a customer (public).
+- `POST /api/users/token/` — obtain JWT tokens (public).
+- `POST /api/users/token/refresh/` — refresh the access token (public).
+- `GET /api/users/me/` — read the current profile (authenticated).
+- `PUT/PATCH /api/users/me/` — update the current profile (authenticated).
 
 JWT-authenticated requests use this header:
 
@@ -89,25 +87,21 @@ Authorization: Bearer <access-token>
 
 ### Books
 
-| Method | Endpoint | Description | Access |
-| --- | --- | --- | --- |
-| GET | `/api/books/` | List books | Authenticated |
-| GET | `/api/books/{id}/` | Retrieve a book | Authenticated |
-| POST | `/api/books/` | Create a book | Staff |
-| PUT/PATCH | `/api/books/{id}/` | Update book data or inventory | Staff |
-| DELETE | `/api/books/{id}/` | Delete a book | Staff |
+- `GET /api/books/` — list books (authenticated).
+- `GET /api/books/{id}/` — retrieve a book (authenticated).
+- `POST /api/books/` — create a book (staff).
+- `PUT/PATCH /api/books/{id}/` — update a book or inventory (staff).
+- `DELETE /api/books/{id}/` — delete a book (staff).
 
 `cover` accepts only `HARD` or `SOFT`. `inventory` cannot be negative, and
 `daily_fee` must be greater than zero.
 
 ### Borrowings
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| POST | `/api/borrowings/` | Borrow an available book |
-| GET | `/api/borrowings/` | List accessible borrowings |
-| GET | `/api/borrowings/{id}/` | Retrieve a borrowing |
-| POST | `/api/borrowings/{id}/return/` | Return the book |
+- `POST /api/borrowings/` — borrow an available book.
+- `GET /api/borrowings/` — list accessible borrowings.
+- `GET /api/borrowings/{id}/` — retrieve a borrowing.
+- `POST /api/borrowings/{id}/return/` — return the book.
 
 List filters:
 
@@ -133,10 +127,8 @@ Checkout URL when Stripe is configured.
 
 ### Payments
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api/payments/success/?session_id=...` | Verify Stripe payment and mark it paid |
-| GET | `/api/payments/cancel/` | Return a payment-cancelled message |
+- `GET /api/payments/success/?session_id=...` — verify a Stripe payment and mark it paid.
+- `GET /api/payments/cancel/` — return a payment-cancelled message.
 
 The regular charge is:
 

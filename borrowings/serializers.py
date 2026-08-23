@@ -33,12 +33,23 @@ class BorrowingSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         book = validated_data["book"]
+
         with transaction.atomic():
-            updated = Book.objects.filter(pk=book.pk, inventory__gt=0).update(
-                inventory=F("inventory") - 1
+            available_books = Book.objects.filter(
+                pk=book.pk,
+                inventory__gt=0,
             )
-            if not updated:
+            new_inventory = F("inventory") - 1
+            updated_books_count = available_books.update(inventory=new_inventory)
+
+            if updated_books_count == 0:
                 raise serializers.ValidationError(
                     {"book": "This book is currently out of stock."}
                 )
-            return Borrowing.objects.create(**validated_data)
+
+            borrowing = Borrowing.objects.create(
+                book=validated_data["book"],
+                user=validated_data["user"],
+                expected_return_date=validated_data["expected_return_date"],
+            )
+            return borrowing

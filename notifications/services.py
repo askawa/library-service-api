@@ -3,7 +3,9 @@ from django.conf import settings
 
 
 def send_telegram_message(message):
-    if not settings.TELEGRAM_BOT_TOKEN or not settings.TELEGRAM_CHAT_ID:
+    if not settings.TELEGRAM_BOT_TOKEN:
+        return False
+    if not settings.TELEGRAM_CHAT_ID:
         return False
 
     response = requests.post(
@@ -13,4 +15,3 @@ def send_telegram_message(message):
     )
     response.raise_for_status()
     return True
-

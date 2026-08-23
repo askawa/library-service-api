@@ -20,9 +20,8 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     http_method_names = ("get", "post", "head", "options")
 
     def get_queryset(self):
-        queryset = Borrowing.objects.select_related("book", "user").prefetch_related(
-            "payments"
-        )
+        queryset = Borrowing.objects.select_related("book", "user")
+        queryset = queryset.prefetch_related("payments")
         user = self.request.user
 
         if not user.is_staff:
@@ -35,11 +34,15 @@ class BorrowingViewSet(viewsets.ModelViewSet):
         is_active = self.request.query_params.get("is_active")
         if is_active is not None:
             normalized = is_active.lower()
-            if normalized not in {"true", "false"}:
+
+            if normalized == "true":
+                queryset = queryset.filter(actual_return_date__isnull=True)
+            elif normalized == "false":
+                queryset = queryset.filter(actual_return_date__isnull=False)
+            else:
                 raise ValidationError(
                     {"is_active": "Use 'true' or 'false' for this parameter."}
                 )
-            queryset = queryset.filter(actual_return_date__isnull=normalized == "true")
 
         return queryset
 
@@ -75,18 +78,26 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=("post",), url_path="return")
     def return_book(self, request, pk=None):
         with transaction.atomic():
-            borrowing = self.get_queryset().select_for_update().filter(pk=pk).first()
+            queryset = self.get_queryset()
+            queryset = queryset.select_for_update()
+            queryset = queryset.filter(pk=pk)
+            borrowing = queryset.first()
+
             if borrowing is None:
                 return Response(status=status.HTTP_404_NOT_FOUND)
             if borrowing.actual_return_date is not None:
-                raise ValidationError({"detail": "This borrowing has already been returned."})
+                error = {"detail": "This borrowing has already been returned."}
+                raise ValidationError(error)
 
             borrowing.actual_return_date = timezone.localdate()
             borrowing.save(update_fields=("actual_return_date",))
-            Book.objects.filter(pk=borrowing.book_id).update(
-                inventory=F("inventory") + 1
-            )
+            books = Book.objects.filter(pk=borrowing.book_id)
+            new_inventory = F("inventory") + 1
+            books.update(inventory=new_inventory)
 
-        if create_fine_payment(borrowing):
-            borrowing._prefetched_objects_cache.pop("payments", None)
-        return Response(self.get_serializer(borrowing).data, status=status.HTTP_200_OK)
+        fine = create_fine_payment(borrowing)
+        if fine is not None:
+            borrowing.refresh_from_db()
+
+        serializer = self.get_serializer(borrowing)
+        return Response(serializer.data, status=status.HTTP_200_OK)

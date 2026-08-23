@@ -9,30 +9,64 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 def load_local_env(path):
     if not path.exists():
         return
-    for raw_line in path.read_text().splitlines():
+
+    file_content = path.read_text()
+    lines = file_content.splitlines()
+
+    for raw_line in lines:
         line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
+
+        if not line:
             continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
+        if line.startswith("#"):
+            continue
+        if "=" not in line:
+            continue
+
+        parts = line.split("=", 1)
+        key = parts[0].strip()
+        value = parts[1].strip()
+        value = value.strip("\"'")
+
+        if key not in os.environ:
+            os.environ[key] = value
 
 
 load_local_env(BASE_DIR / ".env")
 
 
 def env_bool(name, default=False):
-    return os.getenv(name, str(default)).lower() in {"1", "true", "yes", "on"}
+    default_as_text = str(default)
+    value = os.getenv(name, default_as_text)
+    value = value.lower()
+
+    if value == "1":
+        return True
+    if value == "true":
+        return True
+    if value == "yes":
+        return True
+    if value == "on":
+        return True
+
+    return False
 
 
 SECRET_KEY = os.getenv(
     "DJANGO_SECRET_KEY", "unsafe-local-development-key-change-before-production"
 )
 DEBUG = env_bool("DJANGO_DEBUG", True)
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost,testserver").split(",")
-    if host.strip()
-]
+allowed_hosts_value = os.getenv(
+    "DJANGO_ALLOWED_HOSTS",
+    "127.0.0.1,localhost,testserver",
+)
+allowed_hosts_parts = allowed_hosts_value.split(",")
+ALLOWED_HOSTS = []
+
+for host in allowed_hosts_parts:
+    clean_host = host.strip()
+    if clean_host:
+        ALLOWED_HOSTS.append(clean_host)
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -127,7 +161,8 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
 }
 
-SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
+SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000")
+SITE_URL = SITE_URL.rstrip("/")
 STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")

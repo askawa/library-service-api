@@ -15,26 +15,30 @@ def _create_checkout_session(payment):
         return payment
 
     stripe.api_key = settings.STRIPE_SECRET_KEY
+    success_url = f"{settings.SITE_URL}/api/payments/success/"
+    success_url += "?session_id={CHECKOUT_SESSION_ID}"
+    cancel_url = f"{settings.SITE_URL}/api/payments/cancel/"
+
+    product_data = {
+        "name": f"Library {payment.get_type_display().lower()}"
+    }
+    unit_amount = int(payment.money_to_pay * Decimal("100"))
+    price_data = {
+        "currency": "usd",
+        "product_data": product_data,
+        "unit_amount": unit_amount,
+    }
+    line_item = {
+        "price_data": price_data,
+        "quantity": 1,
+    }
+
     try:
         session = stripe.checkout.Session.create(
             mode="payment",
-            success_url=(
-                f"{settings.SITE_URL}/api/payments/success/"
-                "?session_id={CHECKOUT_SESSION_ID}"
-            ),
-            cancel_url=f"{settings.SITE_URL}/api/payments/cancel/",
-            line_items=[
-                {
-                    "price_data": {
-                        "currency": "usd",
-                        "product_data": {
-                            "name": f"Library {payment.get_type_display().lower()}"
-                        },
-                        "unit_amount": int(payment.money_to_pay * Decimal("100")),
-                    },
-                    "quantity": 1,
-                }
-            ],
+            success_url=success_url,
+            cancel_url=cancel_url,
+            line_items=[line_item],
             metadata={"payment_id": str(payment.pk)},
         )
     except stripe.StripeError:
@@ -48,29 +52,41 @@ def _create_checkout_session(payment):
 
 
 def create_regular_payment(borrowing):
-    days = max((borrowing.expected_return_date - borrowing.borrow_date).days, 1)
+    borrowing_period = borrowing.expected_return_date - borrowing.borrow_date
+    days = borrowing_period.days
+    if days < 1:
+        days = 1
+
     amount = borrowing.book.daily_fee * days
     payment, created = Payment.objects.get_or_create(
         borrowing=borrowing,
         type=Payment.Type.PAYMENT,
         defaults={"money_to_pay": amount},
     )
-    return _create_checkout_session(payment) if created else payment
+
+    if created:
+        return _create_checkout_session(payment)
+    return payment
 
 
 def create_fine_payment(borrowing):
-    if (
-        borrowing.actual_return_date is None
-        or borrowing.actual_return_date <= borrowing.expected_return_date
-    ):
+    if borrowing.actual_return_date is None:
         return None
 
-    overdue_days = (borrowing.actual_return_date - borrowing.expected_return_date).days
-    amount = borrowing.book.daily_fee * overdue_days * settings.FINE_MULTIPLIER
+    if borrowing.actual_return_date <= borrowing.expected_return_date:
+        return None
+
+    overdue_period = borrowing.actual_return_date - borrowing.expected_return_date
+    overdue_days = overdue_period.days
+    daily_fine = borrowing.book.daily_fee * settings.FINE_MULTIPLIER
+    amount = daily_fine * overdue_days
+
     payment, created = Payment.objects.get_or_create(
         borrowing=borrowing,
         type=Payment.Type.FINE,
         defaults={"money_to_pay": amount},
     )
-    return _create_checkout_session(payment) if created else payment
 
+    if created:
+        return _create_checkout_session(payment)
+    return payment

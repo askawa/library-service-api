@@ -15,9 +15,12 @@ class UserManager(BaseUserManager):
         return user
 
     def create_superuser(self, email, password=None, **extra_fields):
-        extra_fields.setdefault("is_staff", True)
-        extra_fields.setdefault("is_superuser", True)
-        extra_fields.setdefault("is_active", True)
+        if "is_staff" not in extra_fields:
+            extra_fields["is_staff"] = True
+        if "is_superuser" not in extra_fields:
+            extra_fields["is_superuser"] = True
+        if "is_active" not in extra_fields:
+            extra_fields["is_active"] = True
 
         if extra_fields.get("is_staff") is not True:
             raise ValueError("A superuser must have is_staff=True.")
@@ -37,4 +40,3 @@ class User(AbstractUser):
 
     def __str__(self):
         return self.email
-
