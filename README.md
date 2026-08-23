@@ -10,35 +10,9 @@ The project intentionally uses a small local stack:
 - Django Q2 runs Telegram work in a separate local process.
 - Stripe Checkout is used in test mode.
 
-### How Swagger works
-
-Swagger is not a separate server or command in this project. Django exposes a
-generated OpenAPI description at `/api/schema/`, and the page at `/api/docs/`
-reads that description and turns it into an interactive interface. The three
-documentation routes are defined in `library_service/urls.py`.
-
-### How Django Q2 works here
-
-Django Q2 is a general background worker, not a Telegram bot framework. Django
-puts a small task into the SQLite queue, and the `qcluster` process takes that
-task and runs it without delaying the API response.
-
-The project queues three tasks from `notifications/tasks.py`:
-
-- notify administrators about a new borrowing;
-- notify administrators about a successful payment;
-- find active overdue borrowings and notify administrators about them.
-
-The daily overdue schedule is created by
-`notifications/management/commands/setup_periodic_tasks.py`. The Django Q2
-configuration is in `library_service/settings.py` under `Q_CLUSTER`. Telegram
-messages themselves are sent by `notifications/services.py` through one direct
-HTTP request to the Telegram Bot API; `aiogram` is not used.
-
 ## Features
 
-- Customer registration and JWT login using email as the username. The project
-  does not send email messages.
+- Email-based customer registration and JWT authentication.
 - Staff-only CRUD for books and inventory.
 - Borrowing creation with an automatic inventory decrease.
 - Borrowing filters by user and active state.
@@ -70,20 +44,15 @@ Open:
 - ReDoc: <http://127.0.0.1:8000/api/redoc/>
 - Django admin: <http://127.0.0.1:8000/admin/>
 
-To process background tasks, including Telegram notifications, keep a second
-terminal running:
+To process Telegram notifications, keep a second terminal running:
 
 ```bash
 source .venv/bin/activate
 python manage.py qcluster
 ```
 
-`qcluster` is the Django Q2 worker. It watches the queue and runs both immediate
-notification tasks and the scheduled overdue check. It is not a separate
-Telegram application.
-
 The API works without Stripe and Telegram credentials. In that case payments
-remain `PENDING` without a Checkout URL, and Telegram messages are skipped.
+remain `PENDING` without a Checkout URL, and Telegram tasks are skipped.
 
 ## Environment variables
 
@@ -186,10 +155,6 @@ Stripe Checkout Session is created.
 
 ## Stripe test setup
 
-The integration uses Stripe Checkout Sessions through the official Python
-package pinned in `requirements.txt`. The main implementation is in
-`payments/services.py`, and payment verification is in `payments/views.py`.
-
 1. Create a Stripe account and use its test environment.
 2. Copy the test secret key from the Stripe Dashboard into `.env` as
    `STRIPE_SECRET_KEY`.
@@ -201,9 +166,6 @@ package pinned in `requirements.txt`. The main implementation is in
 No real payment data should be used for this project.
 
 ## Telegram setup
-
-This is a notification-only bot: it sends messages to one administrator chat.
-It does not read commands or send email.
 
 1. Open `@BotFather` in Telegram and run `/newbot`.
 2. Add the generated token to `.env` as `TELEGRAM_BOT_TOKEN`.
