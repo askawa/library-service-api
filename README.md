@@ -13,7 +13,8 @@ fines, and Telegram notifications. There is no front end.
 - Swagger and ReDoc documentation
 - Automated tests
 
-The project uses SQLite, Django Q2, and Stripe Checkout in test mode.
+The local setup uses SQLite. Docker uses PostgreSQL. Django Q2 handles
+background tasks, and Stripe Checkout runs in test mode.
 
 ## Run locally
 
@@ -43,6 +44,24 @@ source .venv/bin/activate
 python manage.py qcluster
 ```
 
+## Run with Docker
+
+Create the environment file and start all services:
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+This starts PostgreSQL, the Django API, and the Django Q2 worker. Open Swagger
+at <http://127.0.0.1:8000/api/docs/>.
+
+Create an admin user in another terminal:
+
+```bash
+docker compose exec web python manage.py createsuperuser
+```
+
 ## Environment variables
 
 Fill in the values in `.env`:
@@ -55,6 +74,11 @@ Fill in the values in `.env`:
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID`
 - `Q_CLUSTER_SYNC`
+- `POSTGRES_DB`
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD`
+- `POSTGRES_HOST`
+- `POSTGRES_PORT`
 
 Do not commit real keys. Stripe and Telegram are skipped when their keys are
 not set.
@@ -131,6 +155,7 @@ The project sends messages about new borrowings, payments, and overdue books.
 ```bash
 coverage run manage.py test
 coverage report
+flake8 .
 ```
 
 The minimum required coverage is 60%.
