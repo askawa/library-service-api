@@ -107,7 +107,9 @@ class NotificationIntegrationTests(APITestCase):
             reverse("borrowings:borrowing-list"),
             {
                 "book": self.book.pk,
-                "expected_return_date": timezone.localdate() + timedelta(days=2),
+                "expected_return_date": (
+                    timezone.localdate() + timedelta(days=2)
+                ),
             },
         )
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
@@ -136,4 +138,3 @@ class NotificationIntegrationTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         enqueue.assert_called_once_with(payment.pk)
-

@@ -4,6 +4,6 @@ django-q2==1.11.0
 djangorestframework==3.18.0
 djangorestframework-simplejwt==5.5.1
 drf-spectacular==0.30.0
+flake8==7.3.0
 requests==2.34.2
 stripe==15.5.1
-

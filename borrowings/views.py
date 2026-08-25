@@ -57,13 +57,19 @@ class BorrowingViewSet(viewsets.ModelViewSet):
                 "user_id",
                 OpenApiTypes.INT,
                 OpenApiParameter.QUERY,
-                description="Filter by user. Staff only; other users always see their own records.",
+                description=(
+                    "Filter by user. Staff only; other users always see "
+                    "their own records."
+                ),
             ),
             OpenApiParameter(
                 "is_active",
                 OpenApiTypes.BOOL,
                 OpenApiParameter.QUERY,
-                description="true for unreturned borrowings, false for returned ones.",
+                description=(
+                    "true for unreturned borrowings, false for returned "
+                    "ones."
+                ),
             ),
         ]
     )
@@ -73,7 +79,9 @@ class BorrowingViewSet(viewsets.ModelViewSet):
     @extend_schema(
         request=None,
         responses={200: BorrowingSerializer},
-        description="Set the actual return date and restore one book to inventory.",
+        description=(
+            "Set the actual return date and restore one book to inventory."
+        ),
     )
     @action(detail=True, methods=("post",), url_path="return")
     def return_book(self, request, pk=None):

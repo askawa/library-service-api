@@ -53,18 +53,25 @@ class BookApiTests(APITestCase):
         create_response = self.client.post(reverse("books:book-list"), payload)
         self.assertEqual(create_response.status_code, status.HTTP_201_CREATED)
 
-        detail_url = reverse("books:book-detail", args=[create_response.data["id"]])
+        detail_url = reverse(
+            "books:book-detail",
+            args=[create_response.data["id"]],
+        )
         update_response = self.client.patch(detail_url, {"inventory": 5})
         self.assertEqual(update_response.status_code, status.HTTP_200_OK)
         self.assertEqual(update_response.data["inventory"], 5)
 
         delete_response = self.client.delete(detail_url)
-        self.assertEqual(delete_response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(
+            delete_response.status_code,
+            status.HTTP_204_NO_CONTENT,
+        )
 
     def test_regular_user_cannot_modify_books(self):
         self.client.force_authenticate(self.user)
         response = self.client.patch(
-            reverse("books:book-detail", args=[self.book.pk]), {"inventory": 10}
+            reverse("books:book-detail", args=[self.book.pk]),
+            {"inventory": 10},
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
@@ -83,4 +90,3 @@ class BookApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertIn("inventory", response.data)
         self.assertIn("daily_fee", response.data)
-

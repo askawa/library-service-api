@@ -1,0 +1,4 @@
+[flake8]
+select = E,F,W
+max-line-length = 79
+exclude = .git,.venv,migrations,htmlcov

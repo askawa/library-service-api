@@ -9,4 +9,3 @@ router = DefaultRouter()
 router.register("", BorrowingViewSet, basename="borrowing")
 
 urlpatterns = router.urls
-

@@ -9,4 +9,3 @@ router = DefaultRouter()
 router.register("", BookViewSet, basename="book")
 
 urlpatterns = router.urls
-

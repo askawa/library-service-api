@@ -28,7 +28,9 @@ class BorrowingSerializer(serializers.ModelSerializer):
 
     def validate_expected_return_date(self, value):
         if value < timezone.localdate():
-            raise serializers.ValidationError("Expected return date cannot be in the past.")
+            raise serializers.ValidationError(
+                "Expected return date cannot be in the past."
+            )
         return value
 
     def create(self, validated_data):
@@ -40,7 +42,9 @@ class BorrowingSerializer(serializers.ModelSerializer):
                 inventory__gt=0,
             )
             new_inventory = F("inventory") - 1
-            updated_books_count = available_books.update(inventory=new_inventory)
+            updated_books_count = available_books.update(
+                inventory=new_inventory
+            )
 
             if updated_books_count == 0:
                 raise serializers.ValidationError(

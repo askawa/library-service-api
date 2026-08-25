@@ -16,4 +16,3 @@ class PaymentSerializer(serializers.ModelSerializer):
             "money_to_pay",
         )
         read_only_fields = fields
-

@@ -42,7 +42,10 @@ def _create_checkout_session(payment):
             metadata={"payment_id": str(payment.pk)},
         )
     except stripe.StripeError:
-        logger.exception("Stripe Checkout Session creation failed for payment %s", payment.pk)
+        logger.exception(
+            "Stripe Checkout Session creation failed for payment %s",
+            payment.pk,
+        )
         return payment
 
     payment.session_id = session.id
@@ -76,7 +79,9 @@ def create_fine_payment(borrowing):
     if borrowing.actual_return_date <= borrowing.expected_return_date:
         return None
 
-    overdue_period = borrowing.actual_return_date - borrowing.expected_return_date
+    overdue_period = (
+        borrowing.actual_return_date - borrowing.expected_return_date
+    )
     overdue_days = overdue_period.days
     daily_fine = borrowing.book.daily_fee * settings.FINE_MULTIPLIER
     amount = daily_fine * overdue_days
