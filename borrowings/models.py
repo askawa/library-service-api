@@ -26,4 +26,3 @@ class Borrowing(models.Model):
 
     def __str__(self):
         return f"{self.user} borrowed {self.book} on {self.borrow_date}"
-

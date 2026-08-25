@@ -35,4 +35,3 @@ class LibraryUserAdmin(UserAdmin):
             },
         ),
     )
-

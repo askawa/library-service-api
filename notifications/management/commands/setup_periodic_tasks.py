@@ -30,4 +30,5 @@ class Command(BaseCommand):
         else:
             action = "Updated"
 
-        self.stdout.write(self.style.SUCCESS(f"{action} daily overdue schedule."))
+        message = f"{action} daily overdue schedule."
+        self.stdout.write(self.style.SUCCESS(message))

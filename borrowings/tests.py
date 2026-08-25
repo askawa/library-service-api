@@ -57,7 +57,9 @@ class BorrowingApiTests(APITestCase):
             reverse("borrowings:borrowing-list"),
             {
                 "book": self.book.pk,
-                "expected_return_date": timezone.localdate() + timedelta(days=3),
+                "expected_return_date": (
+                    timezone.localdate() + timedelta(days=3)
+                ),
             },
         )
 
@@ -74,7 +76,9 @@ class BorrowingApiTests(APITestCase):
             reverse("borrowings:borrowing-list"),
             {
                 "book": self.book.pk,
-                "expected_return_date": timezone.localdate() + timedelta(days=1),
+                "expected_return_date": (
+                    timezone.localdate() + timedelta(days=1)
+                ),
             },
         )
 
@@ -86,7 +90,9 @@ class BorrowingApiTests(APITestCase):
             reverse("borrowings:borrowing-list"),
             {
                 "book": self.book.pk,
-                "expected_return_date": timezone.localdate() - timedelta(days=1),
+                "expected_return_date": (
+                    timezone.localdate() - timedelta(days=1)
+                ),
             },
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
@@ -144,7 +150,10 @@ class BorrowingApiTests(APITestCase):
         second_response = self.client.post(url)
 
         self.assertEqual(first_response.status_code, status.HTTP_200_OK)
-        self.assertEqual(second_response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            second_response.status_code,
+            status.HTTP_400_BAD_REQUEST,
+        )
         borrowing.refresh_from_db()
         self.book.refresh_from_db()
         self.assertEqual(borrowing.actual_return_date, timezone.localdate())

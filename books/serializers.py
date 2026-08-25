@@ -8,4 +8,3 @@ class BookSerializer(serializers.ModelSerializer):
         model = Book
         fields = ("id", "title", "author", "cover", "inventory", "daily_fee")
         read_only_fields = ("id",)
-

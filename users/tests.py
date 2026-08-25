@@ -34,7 +34,8 @@ class UserApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIn("access", response.data)
         refresh_response = self.client.post(
-            reverse("users:token-refresh"), {"refresh": response.data["refresh"]}
+            reverse("users:token-refresh"),
+            {"refresh": response.data["refresh"]},
         )
         self.assertEqual(refresh_response.status_code, status.HTTP_200_OK)
 
@@ -56,4 +57,3 @@ class UserApiTests(APITestCase):
     def test_profile_requires_authentication(self):
         response = self.client.get(reverse("users:me"))
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-

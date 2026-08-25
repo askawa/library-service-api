@@ -8,8 +8,12 @@ def send_telegram_message(message):
     if not settings.TELEGRAM_CHAT_ID:
         return False
 
+    telegram_url = (
+        "https://api.telegram.org/"
+        f"bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage"
+    )
     response = requests.post(
-        f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage",
+        telegram_url,
         json={"chat_id": settings.TELEGRAM_CHAT_ID, "text": message},
         timeout=10,
     )

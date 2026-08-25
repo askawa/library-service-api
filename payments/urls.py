@@ -9,4 +9,3 @@ urlpatterns = [
     path("success/", PaymentSuccessView.as_view(), name="success"),
     path("cancel/", PaymentCancelView.as_view(), name="cancel"),
 ]
-

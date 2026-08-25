@@ -40,7 +40,9 @@ class PaymentTests(APITestCase):
             reverse("borrowings:borrowing-list"),
             {
                 "book": self.book.pk,
-                "expected_return_date": timezone.localdate() + timedelta(days=3),
+                "expected_return_date": (
+                    timezone.localdate() + timedelta(days=3)
+                ),
             },
         )
 
@@ -48,7 +50,10 @@ class PaymentTests(APITestCase):
         payment = Payment.objects.get(type=Payment.Type.PAYMENT)
         self.assertEqual(payment.money_to_pay, Decimal("4.50"))
         self.assertEqual(payment.session_id, "cs_test_regular")
-        self.assertEqual(response.data["payments"][0]["session_url"], payment.session_url)
+        self.assertEqual(
+            response.data["payments"][0]["session_url"],
+            payment.session_url,
+        )
 
     @patch("payments.views.stripe.checkout.Session.retrieve")
     def test_success_marks_verified_payment_as_paid(self, retrieve_session):
@@ -88,7 +93,9 @@ class PaymentTests(APITestCase):
             money_to_pay=Decimal("1.50"),
             session_id="cs_test_unpaid",
         )
-        retrieve_session.return_value = SimpleNamespace(payment_status="unpaid")
+        retrieve_session.return_value = SimpleNamespace(
+            payment_status="unpaid"
+        )
 
         response = self.client.get(
             reverse("payments:success"), {"session_id": payment.session_id}
@@ -126,4 +133,7 @@ class PaymentTests(APITestCase):
         fine = Payment.objects.get(borrowing=borrowing, type=Payment.Type.FINE)
         self.assertEqual(fine.money_to_pay, Decimal("6.00"))
         self.assertEqual(fine.session_id, "cs_test_fine")
-        self.assertEqual(response.data["payments"][0]["session_url"], fine.session_url)
+        self.assertEqual(
+            response.data["payments"][0]["session_url"],
+            fine.session_url,
+        )
